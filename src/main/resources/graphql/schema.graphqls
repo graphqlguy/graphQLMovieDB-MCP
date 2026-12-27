@@ -59,7 +59,7 @@ type Query {
     Returns a structured summary of user reviews for a given movie, computed
     server-side from the underlying review corpus (integer scores from 1 to 10
     plus free-text comments). The result includes a short summary of
-    what reviewers said and recurring themes pulled from the review text.
+    what reviewers said and a list of recurring themes, which can be empty.
 
     Always returns a non-null `MovieReviewSummary` for a movie that exists;
     unknown ids produce a NOT_FOUND error instead of a null result, so this
@@ -612,7 +612,7 @@ enum Mood {
 
 """
 A server-computed snapshot of a movie's review corpus: a short summary of
-what reviewers said, plus the recurring themes and the mean score it was
+what reviewers said, any recurring themes, and the mean score it was
 computed from.
 """
 type MovieReviewSummary {
@@ -622,7 +622,7 @@ type MovieReviewSummary {
     reviewCount: Int!
     """A short summary of what reviewers said. Null when there are fewer than three reviews to write one from; read reviewCount to see how many there were."""
     summary: String
-    """Recurring themes pulled from the review text. Empty when reviewCount is zero."""
+    """Recurring themes found in the review text. Always empty when reviewCount is zero, and can be empty when reviews exist."""
     themes: [String!]!
     """Mean of the 1-to-10 review scores. Null only when reviewCount is zero."""
     averageScore: Float
