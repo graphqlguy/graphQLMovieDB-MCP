@@ -149,11 +149,12 @@ public class MovieMcpTools {
         name = "summarizeMovieReviews",
         description = """
             Summarize user reviews for a specific movie. Always returns a
-            summary object; when there are fewer than three reviews the
-            summary field is null and the agent should read reviewCount to
-            see how many there were. Use this only after the user has
-            identified a movie they care about; do not call speculatively
-            across many movies.
+            summary object for a movie that exists; an unknown movie id
+            fails with a NOT_FOUND error. When there are fewer than three
+            reviews, the summary field is null and the agent should read
+            reviewCount to see how many there were. Use this only after
+            the user has identified a movie they care about; do not call
+            speculatively across many movies.
             """,
         annotations = @McpTool.McpAnnotations(
             title = "Summarize Movie Reviews",
