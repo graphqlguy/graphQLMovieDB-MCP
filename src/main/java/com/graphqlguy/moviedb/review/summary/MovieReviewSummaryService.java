@@ -32,7 +32,8 @@ public class MovieReviewSummaryService {
         if (reviews.size() < MIN_REVIEWS_FOR_SUMMARY) {
             return new MovieReviewSummary(movieId, reviews.size(), null, List.of(), average);
         }
-        // Stub synthesis. Class 11 replaces this with MCP sampling against the client's model.
+        // Placeholder text, kept for the whole course. From Class 11 the MCP tool
+        // reads the reviews itself and writes its summary through MCP sampling.
         return new MovieReviewSummary(
                 movieId,
                 reviews.size(),
