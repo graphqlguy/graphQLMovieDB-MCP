@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component;
  * Class 17: token metering for LLM-backed tools. An LLM call from a tool records
  * its prompt and completion token counts here; the meters roll up to per-tool,
  * per-model token totals that translate directly to cost at the provider's rate.
- * For sampling (client-side model), only the prompt length is predictable on the
- * server; completion tokens are billed to the user and counted client-side.
+ * For sampling, the client's model runs the whole call, so the user pays for
+ * every token and the client counts them; the server can measure only the
+ * prompt it builds.
  */
 @Component
 public class CostMetrics {
