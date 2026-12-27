@@ -101,27 +101,22 @@ class McpEndpointIntegrationTest {
         }
     }
 
-    // The fix must not weaken security: a request with no bearer token at all
-    // still has to be refused by the /mcp resource server chain before the
-    // tool method, let alone the mutation, ever runs. McpSecurityConfig
-    // requires authentication for every /mcp path, so an anonymous caller is
-    // rejected during the MCP session handshake itself, before a tool call is
-    // even possible.
+    // The fix must not weaken security: a request without a bearer token is
+    // still refused by the /mcp resource server chain before any tool method
+    // runs. McpSecurityConfig requires authentication for every /mcp path, so
+    // an anonymous caller is rejected during the MCP session handshake itself,
+    // before a tool call is possible.
     @Test
-    void addToWatchlist_shouldRefuseUnauthenticatedCaller() {
+    void initialize_withoutToken_shouldBeRefused() {
         assertThatThrownBy(() -> clientAs(null))
             .hasMessageContaining("Client failed to initialize");
     }
 
-    // "user" already has The Shawshank Redemption on their seeded watchlist;
-    // adding it again must still surface the documented duplicate error
-    // (InvalidInputException, classified BAD_REQUEST by GlobalExceptionHandler)
-    // instead of the fix accidentally papering over it. This response has no
-    // data, so ToolResults.toCallResult takes its all-error branch and
-    // reports only the summarized message, not the classification: the
-    // message itself is the contract addToWatchlist's own description
-    // promises callers ("... fails with an \"already in your watch list\"
-    // error").
+    // "user" already has The Shawshank Redemption on their seeded watch list, so
+    // adding it again must still surface the documented duplicate error. The
+    // response's data is null, so ToolResults.toCallResult takes its all-error
+    // branch and reports the summarized message alone, which is what the tool's
+    // own description promises callers.
     @Test
     void addToWatchlist_titleAlreadyOnTheList_shouldReturnTheDuplicateError() {
         Long movieId = movieRepository.findByTitleContainingIgnoreCase("Shawshank")
