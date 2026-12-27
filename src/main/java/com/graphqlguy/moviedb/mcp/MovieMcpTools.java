@@ -21,11 +21,13 @@ import org.springframework.graphql.support.DefaultExecutionGraphQlRequest;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import reactor.core.Exceptions;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeoutException;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -254,8 +256,9 @@ public class MovieMcpTools {
      * not and the client cannot elicit, resolve to null so the variable is
      * omitted and the WatchlistService records its WANT_TO_WATCH default. If
      * the client can elicit, ask the user, who is the only one who knows. Decline,
-     * cancel, no capability, and an empty form all lead to the same fallback; the
-     * mutation proceeds either way, because the user asked for the add.
+     * cancel, no capability, an empty form, and a question left unanswered until
+     * the request timeout all lead to the same fallback; the mutation proceeds
+     * either way, because the user asked for the add.
      */
     private WatchStatus resolveStatus(McpSyncRequestContext context, WatchStatus status) {
         if (status != null) {
@@ -264,9 +267,21 @@ public class MovieMcpTools {
         if (!context.elicitEnabled()) {
             return null; // omit the variable; the service records WANT_TO_WATCH
         }
-        StructuredElicitResult<WatchStatusRequest> result = context.elicit(
-            e -> e.message("Have you already watched this title, or is it one to watch later?"),
-            WatchStatusRequest.class);
+        StructuredElicitResult<WatchStatusRequest> result;
+        try {
+            result = context.elicit(
+                e -> e.message("Have you already watched this title, or is it one to watch later?"),
+                WatchStatusRequest.class);
+        } catch (RuntimeException unanswered) {
+            // The user did not answer within spring.ai.mcp.server.request-timeout.
+            // The blocking elicit(...) call wraps the SDK's TimeoutException in a
+            // Reactor exception. Any other exception is a bug, so it still
+            // reaches the caller.
+            if (!(Exceptions.unwrap(unanswered) instanceof TimeoutException)) {
+                throw unanswered;
+            }
+            return null; // unanswered: same fallback
+        }
 
         if (result.action() != ElicitResult.Action.ACCEPT
                 || result.structuredContent() == null
