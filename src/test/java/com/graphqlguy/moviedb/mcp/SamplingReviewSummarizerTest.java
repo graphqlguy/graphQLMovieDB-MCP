@@ -2,6 +2,7 @@ package com.graphqlguy.moviedb.mcp;
 
 import com.graphqlguy.moviedb.mcp.MovieMcpTools.MovieReviewSummary;
 import com.graphqlguy.moviedb.review.Review;
+import io.modelcontextprotocol.spec.McpError;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.ai.mcp.annotation.context.McpRequestContextTypes.SamplingSpec;
@@ -16,10 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Class 11: the sampling fallback. When a client does not answer a sampling
- * request, sample(...) throws once spring.ai.mcp.server.request-timeout has
- * passed, and the summarizer answers with the server-side summary. Any other
- * exception is a bug, so it has to reach the caller.
+ * Class 11: the sampling fallback. When a client refuses a sampling request,
+ * sample(...) throws an McpError, and when it does not answer, sample(...)
+ * throws once spring.ai.mcp.server.request-timeout has passed. In both cases
+ * the summarizer answers with the server-side summary. Any other exception is
+ * a bug, so it has to reach the caller.
  */
 class SamplingReviewSummarizerTest {
 
@@ -34,6 +36,17 @@ class SamplingReviewSummarizerTest {
         // timeout fires: Reactor wraps the checked TimeoutException.
         McpSyncRequestContext context = samplingContextThrowing(
             Exceptions.propagate(new TimeoutException("Did not observe any item or terminal signal within 20000ms")));
+
+        MovieReviewSummary summary = new SamplingReviewSummarizer().summarize(context, "1", reviews, 8.0);
+
+        assertThat(summary).isEqualTo(new ServerSideSummarizer().summarize("1", reviews, 8.0));
+    }
+
+    @Test
+    void summarize_whenClientRefusesSampling_shouldReturnServerSideSummary() {
+        // The spec suggests code -1 when the user rejects a sampling request.
+        McpSyncRequestContext context = samplingContextThrowing(
+            McpError.builder(-1).message("User rejected sampling request").build());
 
         MovieReviewSummary summary = new SamplingReviewSummarizer().summarize(context, "1", reviews, 8.0);
 
