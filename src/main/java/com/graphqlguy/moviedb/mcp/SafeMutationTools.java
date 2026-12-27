@@ -73,12 +73,19 @@ public class SafeMutationTools {
             """)
     @PreAuthorize("hasAuthority('SCOPE_watchlist:write')")
     public Map<String, Object> confirmAction(@McpToolParam(required = true) String confirmationToken) {
-        PendingAction action = pending.remove(confirmationToken);
+        PendingAction action = pending.get(confirmationToken);
         if (action == null) {
             return Map.of("status", "error", "message", "Token not found or already used.");
         }
+        // Check the owner before the token is used up, so a leaked token sent by
+        // another user leaves the staged action in place for its owner.
         if (!action.principal().equals(currentPrincipal())) {
             return Map.of("status", "error", "message", "Token was staged by a different user.");
+        }
+        // remove(key, value) succeeds for one caller only, so two confirmations
+        // sent at the same moment cannot both run the action.
+        if (!pending.remove(confirmationToken, action)) {
+            return Map.of("status", "error", "message", "Token not found or already used.");
         }
         if (action.expiresAt().isBefore(Instant.now())) {
             return Map.of("status", "error", "message", "Token expired.");
