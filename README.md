@@ -17,11 +17,11 @@ A Spring for GraphQL movie database (Spring Boot 4, Java 21, in-memory H2): movi
 ## Running
 
 ```bash
-./mvnw spring-boot:run     # GraphQL at :8080/graphql, GraphiQL at :8080/graphiql
-./mvnw test                # full test suite
+./mvnw clean spring-boot:run   # GraphQL at :8080/graphql, GraphiQL at :8080/graphiql
+./mvnw clean test              # full test suite
 ```
 
-From `mcp_class_6` onwards the Spring AI track also serves MCP at `:8080/mcp`. From `mcp_class_18` onwards the agent client lives in `moviedb-agent/` and builds separately: `./mvnw -f moviedb-agent/pom.xml spring-boot:run` with `ANTHROPIC_API_KEY` set.
+From `mcp_class_6` onwards the Spring AI track also serves MCP at `:8080/mcp`. From `mcp_class_18` onwards the agent client lives in `moviedb-agent/` and builds separately: `./mvnw -f moviedb-agent/pom.xml clean spring-boot:run` with `ANTHROPIC_API_KEY` set.
 
 ## Every branch
 
