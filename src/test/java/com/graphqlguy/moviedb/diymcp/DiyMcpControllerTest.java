@@ -16,8 +16,14 @@ class DiyMcpControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"http://localhost:6274", "http://127.0.0.1:6274"})
-    void handle_fromInspectorOrigin_shouldAnswer(String origin) {
+    void handle_fromAllowedOrigin_shouldAnswer(String origin) {
         assertThat(controller.handle(origin, toolsListRequest()).getStatusCode())
+            .isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void handle_withoutOrigin_shouldAnswer() {
+        assertThat(controller.handle(null, toolsListRequest()).getStatusCode())
             .isEqualTo(HttpStatus.OK);
     }
 
