@@ -23,9 +23,9 @@ import java.util.Set;
 @RequestMapping("/diy-mcp")
 public class DiyMcpController {
 
-    // MCP Inspector's web UI under both names of the loopback address: Inspector
-    // prints http://127.0.0.1:6274, and a browser treats localhost as a
-    // different origin.
+    // Browser pages that may call the server: Inspector's address under both names
+    // of the loopback address, which a browser treats as two origins. Inspector
+    // 2.21.0 itself calls from its Node.js backend, without an Origin header.
     private static final Set<String> ALLOWED_ORIGINS =
         Set.of("http://localhost:6274", "http://127.0.0.1:6274");
 
