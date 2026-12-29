@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 class MovieDbApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void context_shouldLoad() {
 	}
 
 }
