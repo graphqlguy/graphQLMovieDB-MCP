@@ -51,8 +51,9 @@ class McpEndpointIntegrationTest {
     @Test
     void recommendMoviesForMood_shouldWorkEndToEnd() {
         McpSchema.CallToolResult result = client.callTool(
-            new McpSchema.CallToolRequest("recommendMoviesForMood",
-                Map.of("input", Map.of("mood", "COMFORT", "excludeWatched", false))));
+            McpSchema.CallToolRequest.builder("recommendMoviesForMood")
+                .arguments(Map.of("input", Map.of("mood", "COMFORT", "excludeWatched", false)))
+                .build());
 
         assertThat(result.isError()).isNotEqualTo(true);
         assertThat(result.content()).isNotEmpty();
