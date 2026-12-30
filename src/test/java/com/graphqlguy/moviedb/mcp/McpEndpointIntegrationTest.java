@@ -80,8 +80,9 @@ class McpEndpointIntegrationTest {
     @Test
     void recommendMoviesForMood_shouldWorkEndToEnd() {
         McpSchema.CallToolResult result = client.callTool(
-            new McpSchema.CallToolRequest("recommendMoviesForMood",
-                Map.of("input", Map.of("mood", "COMFORT", "excludeWatched", false))));
+            McpSchema.CallToolRequest.builder("recommendMoviesForMood")
+                .arguments(Map.of("input", Map.of("mood", "COMFORT", "excludeWatched", false)))
+                .build());
 
         assertThat(result.isError()).isNotEqualTo(true);
         assertThat(result.content()).isNotEmpty();
@@ -99,8 +100,9 @@ class McpEndpointIntegrationTest {
         McpSyncClient mara = clientAs("mara");
         try {
             McpSchema.CallToolResult result = mara.callTool(
-                new McpSchema.CallToolRequest("addToWatchlist",
-                    Map.of("subject", Map.of("movieId", movieId.toString()))));
+                McpSchema.CallToolRequest.builder("addToWatchlist")
+                    .arguments(Map.of("subject", Map.of("movieId", movieId.toString())))
+                    .build());
 
             assertThat(result.isError()).isNotEqualTo(true);
             assertThat(result.content()).isNotEmpty();
@@ -132,8 +134,9 @@ class McpEndpointIntegrationTest {
         McpSyncClient user = clientAs("user");
         try {
             McpSchema.CallToolResult result = user.callTool(
-                new McpSchema.CallToolRequest("addToWatchlist",
-                    Map.of("subject", Map.of("movieId", movieId.toString()))));
+                McpSchema.CallToolRequest.builder("addToWatchlist")
+                    .arguments(Map.of("subject", Map.of("movieId", movieId.toString())))
+                    .build());
 
             assertThat(result.isError()).isEqualTo(true);
             String text = ((McpSchema.TextContent) result.content().get(0)).text();
@@ -160,16 +163,18 @@ class McpEndpointIntegrationTest {
                 .get(0).getId();
 
             McpSchema.CallToolResult staged = user.callTool(
-                new McpSchema.CallToolRequest("stageRemoveFromWatchlist",
-                    Map.of("itemId", itemId.toString())));
+                McpSchema.CallToolRequest.builder("stageRemoveFromWatchlist")
+                    .arguments(Map.of("itemId", itemId.toString()))
+                    .build());
             assertThat(staged.isError()).isNotEqualTo(true);
 
             String token = ((McpSchema.TextContent) staged.content().get(0)).text()
                 .replaceAll(".*\"confirmationToken\"\\s*:\\s*\"([^\"]+)\".*", "$1");
 
             McpSchema.CallToolResult confirmed = user.callTool(
-                new McpSchema.CallToolRequest("confirmAction",
-                    Map.of("confirmationToken", token)));
+                McpSchema.CallToolRequest.builder("confirmAction")
+                    .arguments(Map.of("confirmationToken", token))
+                    .build());
 
             String text = ((McpSchema.TextContent) confirmed.content().get(0)).text();
             assertThat(text).contains("\"status\":\"ok\"");
