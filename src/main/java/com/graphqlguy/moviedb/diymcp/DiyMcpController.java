@@ -47,10 +47,10 @@ public class DiyMcpController {
         if (origin != null && !ALLOWED_ORIGINS.contains(origin)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        if (!"2.0".equals(request.path("jsonrpc").asText())) {
+        if (!"2.0".equals(request.path("jsonrpc").asString())) {
             return ResponseEntity.ok(error(request, -32600, "Invalid Request: missing jsonrpc 2.0"));
         }
-        String method = request.path("method").asText();
+        String method = request.path("method").asString();
         JsonNode id = request.get("id");
 
         return switch (method) {
@@ -110,7 +110,7 @@ public class DiyMcpController {
 
     private ObjectNode toolsCall(JsonNode request, JsonNode id) {
         JsonNode params = request.path("params");
-        String name = params.path("name").asText();
+        String name = params.path("name").asString();
         JsonNode arguments = params.path("arguments");
 
         ToolRegistry.Tool tool = tools.get(name);
