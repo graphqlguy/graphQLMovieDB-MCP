@@ -31,7 +31,7 @@ class ToolSchemaContractTest {
         var transport = HttpClientStreamableHttpTransport
             .builder("http://localhost:" + port)
             .endpoint("/mcp")
-            .httpRequestCustomizer((builder, method, uri, body, ctx) -> builder.header(
+            .addHttpRequestCustomizer((builder, method, uri, body, ctx) -> builder.header(
                 "Authorization", "Bearer " + McpSecurityTestConfig.TEST_TOKEN))
             .build();
         McpSyncClient client = McpClient.sync(transport).build();
