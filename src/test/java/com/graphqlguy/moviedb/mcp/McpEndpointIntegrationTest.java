@@ -51,7 +51,7 @@ class McpEndpointIntegrationTest {
             .builder("http://localhost:" + port)
             .endpoint("/mcp");
         if (usernameAsBearerToken != null) {
-            builder.httpRequestCustomizer((requestBuilder, method, uri, body, ctx) ->
+            builder.addHttpRequestCustomizer((requestBuilder, method, uri, body, ctx) ->
                 requestBuilder.header("Authorization", "Bearer " + usernameAsBearerToken));
         }
         McpSyncClient syncClient = McpClient.sync(builder.build()).build();
