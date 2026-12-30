@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -32,7 +33,9 @@ public class StdioSecurityConfig {
                 AuthorityUtils.createAuthorityList(
                         "SCOPE_movies:read", "SCOPE_reviews:read",
                         "SCOPE_watchlist:read", "SCOPE_watchlist:write"));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
     }
 
     // Authenticating as a name that is missing from the users table gets you past
