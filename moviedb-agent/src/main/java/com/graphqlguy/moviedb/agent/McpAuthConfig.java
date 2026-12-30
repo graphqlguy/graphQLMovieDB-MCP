@@ -13,6 +13,11 @@ import org.springframework.context.annotation.Configuration;
  * have a configuration property for an Authorization header, so this class adds a
  * customizer that the transport auto-configuration applies to its builder.
  *
+ * A McpSyncHttpClientRequestCustomizer bean would add the same header. Spring AI
+ * applies such beans to every streamable HTTP connection. The transport customizer
+ * also receives the connection name, so an agent with several servers can give
+ * each its own token.
+ *
  * Conditional on the property, so an unprotected server needs no change: leave
  * moviedb.mcp.token unset and this bean never exists.
  */
@@ -23,7 +28,10 @@ public class McpAuthConfig {
     @ConditionalOnProperty("moviedb.mcp.token")
     McpClientCustomizer<HttpClientStreamableHttpTransport.Builder> bearerTokenCustomizer(
             @Value("${moviedb.mcp.token}") String token) {
-        return (serverName, builder) -> builder.httpRequestCustomizer(
+        // addHttpRequestCustomizer keeps the request customizers the builder already
+        // has. The older httpRequestCustomizer replaced them, and the MCP Java SDK
+        // deprecates it.
+        return (serverName, builder) -> builder.addHttpRequestCustomizer(
             (requestBuilder, method, uri, body, context) ->
                 requestBuilder.header("Authorization", "Bearer " + token));
     }

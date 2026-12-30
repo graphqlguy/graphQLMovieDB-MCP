@@ -49,7 +49,9 @@ public class ChatConfig {
                 Write every movie you mention as "Title (year), id N".
                 """)
             .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
-            .defaultToolCallbacks(mcpTools)
+            // defaultTools accepts the ToolCallbackProvider itself, and Spring AI asks
+            // it for the MCP tools on every request.
+            .defaultTools(mcpTools)
             .build();
     }
 }
