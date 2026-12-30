@@ -3,6 +3,7 @@ package com.graphqlguy.moviedb.mcp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,7 +48,8 @@ class SafeMutationToolsTest {
     }
 
     private static void signInAs(String username) {
-        SecurityContextHolder.getContext().setAuthentication(
-            new TestingAuthenticationToken(username, null));
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new TestingAuthenticationToken(username, null));
+        SecurityContextHolder.setContext(context);
     }
 }
