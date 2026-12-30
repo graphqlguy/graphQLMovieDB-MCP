@@ -54,6 +54,12 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-ollama</artifactId>
 		</dependency>
+		<!-- Session memory: the advisors that keep the conversation between prompts.
+		     The model starters do not include it, so the module declares it here. -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-session-advisor</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

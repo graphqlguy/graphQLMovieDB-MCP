@@ -1,7 +1,7 @@
 package com.graphqlguy.moviedb.agent;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -26,9 +26,9 @@ public class CliRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // One conversation per run. The memory advisor stores the messages under
-        // this id and adds them to every prompt that carries it.
-        String conversationId = UUID.randomUUID().toString();
+        // One session per run. The session advisors store every turn under this id
+        // and add the earlier turns to each prompt that carries it.
+        String sessionId = UUID.randomUUID().toString();
         try (Scanner in = new Scanner(System.in)) {
             System.out.println("moviedb-agent ready. Ask me about movies.");
             while (true) {
@@ -41,7 +41,7 @@ public class CliRunner implements CommandLineRunner {
                 // The tool context becomes the MCP request's _meta, and a progressToken
                 // there asks the server for progress notifications.
                 String response = chatClient.prompt(userInput)
-                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+                    .advisors(SessionAdvisors.session(sessionId))
                     .toolContext(Map.of("progressToken", UUID.randomUUID().toString()))
                     .call()
                     .content();
