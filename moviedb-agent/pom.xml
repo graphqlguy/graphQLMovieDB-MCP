@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.4</version>
+		<version>4.2.1</version>
 		<!-- Empty relativePath: this module is a subdirectory of the moviedb project.
 		     Without it, Maven first checks ../pom.xml, finds the moviedb project
 		     instead of the Boot parent, and prints a warning on every build before
@@ -26,7 +26,7 @@
 			<dependency>
 				<groupId>org.springframework.ai</groupId>
 				<artifactId>spring-ai-bom</artifactId>
-				<version>2.0.4</version>
+				<version>2.1.1</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
