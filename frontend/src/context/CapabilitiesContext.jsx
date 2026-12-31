@@ -4,6 +4,12 @@ import { buildDocuments } from '../graphql/documents';
 
 const CapabilitiesContext = createContext({ status: 'loading', caps: null, docs: {}, reload: () => {} });
 
+function toState(caps) {
+  return caps.status === 'ready'
+    ? { status: 'ready', caps, docs: buildDocuments(caps) }
+    : { status: caps.status, caps: null, docs: {} };
+}
+
 // Introspects the backend schema once at startup and derives every GraphQL
 // document the app may send. Pages consult `docs` (null = feature not built
 // yet) and `caps` (fine-grained field checks). `reload` re-introspects, e.g.
@@ -13,15 +19,14 @@ export function CapabilitiesProvider({ children }) {
 
   const reload = useCallback(async () => {
     setState({ status: 'loading', caps: null, docs: {} });
-    const caps = await fetchCapabilities();
-    if (caps.status !== 'ready') {
-      setState({ status: caps.status, caps: null, docs: {} });
-      return;
-    }
-    setState({ status: 'ready', caps, docs: buildDocuments(caps) });
+    setState(toState(await fetchCapabilities()));
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  // The first introspection sets state from the promise, so the effect itself
+  // only starts the request.
+  useEffect(() => {
+    fetchCapabilities().then(caps => setState(toState(caps)));
+  }, []);
 
   return (
     <CapabilitiesContext.Provider value={{ ...state, reload }}>
